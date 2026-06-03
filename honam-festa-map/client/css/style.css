@@ -1,0 +1,360 @@
+/* ---------------------------------------------------------------
+   Honam Festa Map · Visual System
+   톤: 한지 베이지 × 송죽 녹청 × 단청 적색 액센트
+--------------------------------------------------------------- */
+
+:root {
+  --paper:        #f5efe2;       /* 한지 */
+  --paper-deep:   #e9dfc9;
+  --ink:          #1d2a25;       /* 묵 */
+  --ink-soft:     #3b4a43;
+  --pine:         #1f4d3f;       /* 송죽 녹청 */
+  --pine-light:   #4d8676;
+  --moss:         #8aa896;
+  --vermilion:    #c0392b;       /* 단청 적 */
+  --gold:         #b78a3a;
+  --line:         rgba(29, 42, 37, 0.12);
+  --shadow-sm:    0 2px 8px rgba(29, 42, 37, 0.08);
+  --shadow-md:    0 8px 24px rgba(29, 42, 37, 0.14);
+
+  --font-display: 'Gowun Batang', serif;
+  --font-body:    'Pretendard Variable', Pretendard, -apple-system, system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: var(--paper);
+  background-image:
+    radial-gradient(circle at 20% 10%, rgba(31, 77, 63, 0.06), transparent 50%),
+    radial-gradient(circle at 90% 90%, rgba(192, 57, 43, 0.05), transparent 50%);
+  font-size: 15px;
+  line-height: 1.55;
+  overflow: hidden;
+}
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+ul, ol { list-style: none; }
+a { color: inherit; text-decoration: none; }
+
+/* -------- Topbar -------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 28px;
+  background: rgba(245, 239, 226, 0.85);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+  height: 72px;
+}
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand-mark {
+  width: 44px; height: 44px;
+  display: grid; place-items: center;
+  background: var(--pine);
+  color: var(--paper);
+  font-family: var(--font-display);
+  font-size: 22px;
+  border-radius: 4px;
+  box-shadow: var(--shadow-sm);
+}
+.brand h1 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--pine);
+}
+.brand p { font-size: 12px; color: var(--ink-soft); letter-spacing: 0.04em; }
+
+.topnav { display: flex; gap: 6px; }
+.topnav button {
+  padding: 8px 16px;
+  font-size: 14px;
+  color: var(--ink-soft);
+  border-radius: 999px;
+  transition: all 0.18s;
+}
+.topnav button:hover { background: var(--paper-deep); }
+.topnav button.active {
+  background: var(--pine);
+  color: var(--paper);
+}
+
+/* -------- Layout -------- */
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 420px;
+  height: calc(100vh - 72px);
+}
+
+/* -------- Map -------- */
+.map-wrap { position: relative; }
+#map {
+  width: 100%; height: 100%;
+  background: var(--paper-deep);
+}
+/* Leaflet 폴리곤 톤은 JS에서 setStyle로 통제 */
+
+.hover-tip {
+  position: absolute;
+  pointer-events: none;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 13px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  box-shadow: var(--shadow-md);
+  z-index: 600;
+  max-width: 240px;
+  transition: opacity 0.15s;
+}
+.hover-tip strong {
+  display: block;
+  font-family: var(--font-display);
+  margin-bottom: 4px;
+  color: var(--paper);
+}
+.hover-tip ul { font-size: 12px; opacity: 0.9; }
+
+.map-legend {
+  position: absolute;
+  bottom: 18px; left: 18px;
+  background: rgba(245, 239, 226, 0.9);
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--ink-soft);
+  display: flex; align-items: center; gap: 8px;
+  box-shadow: var(--shadow-sm);
+  z-index: 500;
+}
+.legend-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--vermilion);
+}
+
+/* -------- Sidebar -------- */
+.sidebar {
+  background: var(--paper);
+  border-left: 1px solid var(--line);
+  overflow-y: auto;
+  padding: 32px 28px;
+}
+.sidebar::-webkit-scrollbar { width: 6px; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+
+.sidebar-empty { padding-top: 60px; text-align: center; }
+.sidebar-empty h2 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  color: var(--pine);
+  margin-bottom: 12px;
+}
+.sidebar-empty p { color: var(--ink-soft); margin-bottom: 28px; }
+.hint-list { font-size: 13px; color: var(--ink-soft); text-align: left; padding: 18px; background: var(--paper-deep); border-radius: 8px; }
+.hint-list li { padding: 4px 0; }
+
+.sidebar-back {
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin-bottom: 16px;
+  padding: 4px 0;
+}
+.sidebar-back:hover { color: var(--pine); }
+
+.festival-header { border-bottom: 1px solid var(--line); padding-bottom: 18px; margin-bottom: 18px; }
+.festival-region {
+  display: inline-block;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--vermilion);
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.festival-header h2 {
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1.25;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.festival-period {
+  font-size: 13px;
+  color: var(--ink-soft);
+  font-feature-settings: 'tnum';
+}
+
+.festival-thumb {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  border-radius: 6px;
+  background: var(--paper-deep);
+  margin-bottom: 18px;
+}
+.festival-thumb[src=""] { display: none; }
+
+.festival-desc {
+  font-size: 14px;
+  color: var(--ink-soft);
+  margin-bottom: 24px;
+  line-height: 1.7;
+}
+
+.info-block { margin-bottom: 24px; }
+.info-block h3 {
+  font-family: var(--font-display);
+  font-size: 15px;
+  color: var(--pine);
+  margin-bottom: 8px;
+  padding-left: 10px;
+  border-left: 3px solid var(--pine);
+}
+.info-block p { font-size: 14px; color: var(--ink); }
+
+.schedule-list li {
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--line);
+  font-size: 13px;
+}
+.schedule-list li strong {
+  display: inline-block;
+  min-width: 60px;
+  color: var(--pine);
+}
+
+.nearby-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.nearby-card {
+  background: var(--paper-deep);
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  text-align: center;
+  transition: all 0.18s;
+}
+.nearby-card:hover {
+  background: var(--pine);
+  color: var(--paper);
+  transform: translateY(-1px);
+}
+
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.photo-card {
+  position: relative;
+  aspect-ratio: 1;
+  background: var(--paper-deep);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.photo-card img { width: 100%; height: 100%; object-fit: cover; }
+.photo-card .like {
+  position: absolute;
+  bottom: 4px; right: 4px;
+  background: rgba(29, 42, 37, 0.7);
+  color: var(--paper);
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 999px;
+}
+
+.muted { color: var(--ink-soft); font-size: 13px; }
+
+/* -------- Buttons -------- */
+.btn-primary {
+  width: 100%;
+  padding: 12px;
+  background: var(--pine);
+  color: var(--paper);
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transition: all 0.18s;
+}
+.btn-primary:hover { background: var(--ink); }
+.btn-outline {
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+  padding: 12px;
+  text-align: center;
+  border: 1px solid var(--pine);
+  color: var(--pine);
+  border-radius: 4px;
+  font-size: 14px;
+  transition: all 0.18s;
+}
+.btn-outline:hover { background: var(--pine); color: var(--paper); }
+.btn-ghost {
+  padding: 10px 18px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+.btn-ghost:hover { color: var(--ink); }
+
+/* -------- Modal -------- */
+.modal {
+  position: fixed; inset: 0;
+  background: rgba(29, 42, 37, 0.5);
+  display: grid;
+  place-items: center;
+  z-index: 1000;
+  backdrop-filter: blur(4px);
+}
+.modal[hidden] { display: none; }
+.modal-card {
+  background: var(--paper);
+  width: 90%;
+  max-width: 400px;
+  padding: 28px;
+  border-radius: 8px;
+  box-shadow: var(--shadow-md);
+}
+.modal-card h3 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  color: var(--pine);
+  margin-bottom: 12px;
+}
+.modal-card input,
+.modal-card textarea {
+  width: 100%;
+  padding: 10px 12px;
+  margin: 8px 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 14px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.modal-card textarea { resize: vertical; min-height: 60px; }
+.modal-card input:focus,
+.modal-card textarea:focus {
+  outline: none;
+  border-color: var(--pine);
+}
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* -------- Responsive (간단 버전) -------- */
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; grid-template-rows: 50vh 1fr; }
+  .sidebar { border-left: none; border-top: 1px solid var(--line); }
+}

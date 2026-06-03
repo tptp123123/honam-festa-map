@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Honam Festa Map · 전라남도 축제 지도</title>
+
+  <!-- Leaflet -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+    defer
+  ></script>
+
+  <!-- Fonts: Gowun Batang (display) + Pretendard (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    rel="stylesheet"
+    as="style"
+    crossorigin
+    href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css"
+  />
+
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">湖</span>
+    <div>
+      <h1>Honam Festa Map</h1>
+      <p>전라남도 축제 지도</p>
+    </div>
+  </div>
+  <nav class="topnav">
+    <button data-tab="map" class="active">지도</button>
+    <button data-tab="ranking">인기 사진</button>
+    <button id="auth-btn">로그인</button>
+  </nav>
+</header>
+
+<main class="layout">
+  <!-- 지도 -->
+  <section class="map-wrap">
+    <div id="map"></div>
+    <div id="hover-tip" class="hover-tip" hidden></div>
+    <div class="map-legend">
+      <span class="legend-dot"></span>축제 보유 지역
+    </div>
+  </section>
+
+  <!-- 사이드바 -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-empty" id="sidebar-empty">
+      <h2>지역을 선택하세요</h2>
+      <p>지도에서 시·군을 클릭하면<br/>해당 지역의 축제와 주변 정보를 볼 수 있어요.</p>
+      <ul class="hint-list">
+        <li>· 호버 → 대표 축제 미리보기</li>
+        <li>· 클릭 → 상세 정보 + 주변 인프라</li>
+        <li>· 사진 업로드 → 추천 받고 포인트 적립</li>
+      </ul>
+    </div>
+
+    <div class="sidebar-content" id="sidebar-content" hidden>
+      <button class="sidebar-back" id="sidebar-back">←  닫기</button>
+      <header class="festival-header">
+        <span class="festival-region" id="f-region"></span>
+        <h2 id="f-name"></h2>
+        <p class="festival-period" id="f-period"></p>
+      </header>
+
+      <img class="festival-thumb" id="f-thumb" alt="" />
+
+      <p class="festival-desc" id="f-desc"></p>
+
+      <section class="info-block">
+        <h3>장소</h3>
+        <p id="f-venue"></p>
+      </section>
+
+      <section class="info-block">
+        <h3>주차</h3>
+        <p id="f-parking"></p>
+      </section>
+
+      <section class="info-block">
+        <h3>행사 일정</h3>
+        <ol id="f-schedule" class="schedule-list"></ol>
+      </section>
+
+      <section class="info-block">
+        <h3>주변 정보</h3>
+        <div class="nearby-grid" id="nearby-grid"></div>
+      </section>
+
+      <section class="info-block">
+        <h3>방문객 사진</h3>
+        <div class="photo-grid" id="photo-grid">
+          <p class="muted">아직 업로드된 사진이 없어요.</p>
+        </div>
+        <button class="btn-primary" id="upload-btn">사진 업로드하기</button>
+      </section>
+
+      <a class="btn-outline" id="f-official" target="_blank" rel="noopener">공식 홈페이지 →</a>
+    </div>
+  </aside>
+</main>
+
+<!-- 사진 업로드 모달 -->
+<div class="modal" id="upload-modal" hidden>
+  <div class="modal-card">
+    <h3>축제 사진 업로드</h3>
+    <p class="muted">로그인이 필요해요. (jpeg/png/webp · 5MB 이내)</p>
+    <input type="file" id="upload-file" accept="image/jpeg,image/png,image/webp" />
+    <textarea id="upload-caption" placeholder="짧은 한 줄 (선택)" maxlength="200"></textarea>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="upload-cancel">취소</button>
+      <button class="btn-primary" id="upload-submit">올리기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 로그인/회원가입 모달 -->
+<div class="modal" id="auth-modal" hidden>
+  <div class="modal-card">
+    <h3 id="auth-title">로그인</h3>
+    <input type="email"    id="auth-email"    placeholder="이메일" />
+    <input type="password" id="auth-password" placeholder="비밀번호 (8자 이상)" />
+    <input type="text"     id="auth-nickname" placeholder="닉네임" hidden />
+    <div class="modal-actions">
+      <button class="btn-ghost" id="auth-toggle">회원가입으로</button>
+      <button class="btn-primary" id="auth-submit">로그인</button>
+    </div>
+  </div>
+</div>
+
+<!-- App scripts -->
+<script src="/js/api.js"      defer></script>
+<script src="/js/sidebar.js"  defer></script>
+<script src="/js/upload.js"   defer></script>
+<script src="/js/map.js"      defer></script>
+
+</body>
+</html>
